@@ -280,3 +280,143 @@ def build_footer_svg(updated_text):
 </g>
 <text x="{W/2}" y="{H-14}" text-anchor="middle" fill="#c9d1d9" fill-opacity=".8" font-size="12.5">{html.escape(updated_text)}</text>
 </svg>'''
+
+
+# ---------------------------------------------------------------- contact
+def build_contact_svg(email):
+    W, H = 1000, 170
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<defs>
+<linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36bcf7"/><stop offset=".5" stop-color="#bc8cff"/><stop offset="1" stop-color="#f778ba"/></linearGradient>
+<radialGradient id="cglow" cx=".85" cy=".5" r=".6"><stop offset="0" stop-color="#bc8cff" stop-opacity=".30"/><stop offset="1" stop-color="#bc8cff" stop-opacity="0"/></radialGradient>
+<filter id="cb"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="#0d1117"/>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="url(#cglow)"/>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="none" stroke="#30363d"/>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="none" stroke="url(#cg)" stroke-width="2.5" pathLength="100" stroke-dasharray="20 80"><animate attributeName="stroke-dashoffset" from="0" to="-100" dur="6s" repeatCount="indefinite"/></rect>
+<text x="48" y="62" fill="#f0f6fc" font-size="30" font-weight="800">Cùng trò chuyện nhé</text>
+<text x="48" y="92" fill="#9da7b3" font-size="16">Có ý tưởng, dự án hay cơ hội hợp tác? Mình rất muốn nghe.</text>
+<text x="48" y="116" fill="#6e7681" font-size="14">Let's talk about backend, system design, or building something together.</text>
+<g transform="translate(48,128)"><rect width="{len(email)*9.4+56:.0f}" height="30" rx="15" fill="#36bcf7" fill-opacity=".12" stroke="#36bcf7" stroke-opacity=".7"/>
+<circle cx="18" cy="15" r="4" fill="#3fb950"><animate attributeName="opacity" values="1;.3;1" dur="1.8s" repeatCount="indefinite"/></circle>
+<text x="32" y="20" fill="#e6edf3" font-size="14" font-weight="600">{html.escape(email)}</text></g>
+<g transform="translate({W-190},{H/2})">
+<circle r="58" fill="url(#cg)" opacity=".35" filter="url(#cb)"><animate attributeName="opacity" values=".2;.5;.2" dur="3s" repeatCount="indefinite"/></circle>
+<circle r="44" fill="none" stroke="#36bcf7" stroke-opacity=".6"><animate attributeName="r" values="44;70" dur="2.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".6;0" dur="2.6s" repeatCount="indefinite"/></circle>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="3s" repeatCount="indefinite"/>
+<rect x="-34" y="-23" width="68" height="46" rx="8" fill="#0d1117" stroke="url(#cg)" stroke-width="3"/>
+<polyline points="-34,-17 0,8 34,-17" fill="none" stroke="url(#cg)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</g>
+</svg>'''
+
+
+# ---------------------------------------------------------------- radar kỹ năng
+def build_radar_svg(details):
+    """details: [(nhãn, điểm 0..1, màu, [công nghệ...])] - đúng 5 trục."""
+    import math
+    W, H = 900, 380
+    cx, cy, R = 250, 214, 118
+    n = len(details)
+    ang = lambda i: -math.pi / 2 + i * 2 * math.pi / n
+    pt = lambda i, r: (r * math.cos(ang(i)), r * math.sin(ang(i)))
+    rings = "".join(
+        '<polygon points="' + " ".join("%.1f,%.1f" % pt(i, R * k / 4) for i in range(n)) + '" fill="none" stroke="#30363d" stroke-width="1"/>'
+        for k in range(1, 5))
+    spokes = "".join('<line x1="0" y1="0" x2="%.1f" y2="%.1f" stroke="#30363d"/>' % pt(i, R) for i in range(n))
+    poly = " ".join("%.1f,%.1f" % pt(i, R * max(0.12, d[1])) for i, d in enumerate(details))
+    dots = "".join('<circle cx="%.1f" cy="%.1f" r="5" fill="%s" stroke="#0d1117" stroke-width="2"/>' % (*pt(i, R * max(0.12, d[1])), d[2]) for i, d in enumerate(details))
+    labels = ""
+    for i, d in enumerate(details):
+        x, y = pt(i, R + 30)
+        anchor = "middle" if abs(x) < 8 else ("start" if x > 0 else "end")
+        labels += f'<text x="{x:.1f}" y="{y+5:.1f}" text-anchor="{anchor}" fill="{d[2]}" font-size="14" font-weight="700">{html.escape(d[0])}</text>'
+    rows = []
+    for i, (label, score, color, techs) in enumerate(details):
+        y = 70 + i * 56
+        bw = 330 * max(0.04, score)
+        rows.append(
+            f'<g transform="translate(520,{y})"><text x="0" y="0" fill="{color}" font-size="14" font-weight="700">{html.escape(label)}</text>'
+            f'<text x="360" y="0" text-anchor="end" fill="#8b949e" font-size="12.5">{int(round(score*100))}%</text>'
+            f'<rect x="0" y="9" width="360" height="8" rx="4" fill="#21262d"/>'
+            f'<rect x="0" y="9" width="0" height="8" rx="4" fill="{color}"><animate attributeName="width" from="0" to="{bw*360/330:.1f}" dur="1.1s" begin="{0.2+i*0.15:.2f}s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/></rect>'
+            f'<text x="0" y="36" fill="#9da7b3" font-size="12.5">{html.escape(" · ".join(techs[:5]) or "—")}</text></g>')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36bcf7"/><stop offset=".5" stop-color="#bc8cff"/><stop offset="1" stop-color="#f778ba"/></linearGradient></defs>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="18" fill="#0d1117" stroke="#30363d"/>
+<text x="28" y="36" fill="#f0f6fc" font-size="18" font-weight="700">Bản đồ kỹ năng</text>
+<text x="28" y="56" fill="#8b949e" font-size="12.5">Tính tự động từ công nghệ phát hiện trong code của mình, không phải tự đánh giá</text>
+<g transform="translate({cx},{cy})">{rings}{spokes}
+<g><animateTransform attributeName="transform" type="scale" from="0" to="1" dur="1.2s" begin=".2s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/>
+<polygon points="{poly}" fill="url(#rg)" fill-opacity=".30" stroke="url(#rg)" stroke-width="2.5" stroke-linejoin="round"/>{dots}</g>
+{labels}</g>
+{''.join(rows)}
+</svg>'''
+
+
+# ---------------------------------------------------------------- quy trình làm việc
+def build_workflow_svg(steps, pledges):
+    W, H = 1000, 330
+    cols = ["#36bcf7", "#79c0ff", "#bc8cff", "#f778ba", "#ffa657", "#7ee787"]
+    n = len(steps)
+    x0, x1, ny = 88, W - 88, 96
+    gap = (x1 - x0) / (n - 1)
+    out = []
+    for i in range(n - 1):
+        xa, xb = x0 + i * gap + 38, x0 + (i + 1) * gap - 38
+        out.append(f'<line x1="{xa:.1f}" y1="{ny}" x2="{xb:.1f}" y2="{ny}" stroke="#30363d" stroke-width="2" stroke-dasharray="5 6"/>'
+                   f'<circle cy="{ny}" r="5" fill="{cols[i]}" opacity=".9"><animate attributeName="cx" values="{xa:.1f};{xb:.1f}" dur="1.4s" begin="{i*0.5:.1f}s" repeatCount="indefinite"/></circle>')
+    for i, (title, cap) in enumerate(steps):
+        x, c = x0 + i * gap, cols[i]
+        words = cap.split(" ")
+        l1, l2 = " ".join(words[:len(words)//2 + len(words) % 2]), " ".join(words[len(words)//2 + len(words) % 2:])
+        out.append(
+            f'<g transform="translate({x:.1f},{ny})">'
+            f'<circle r="46" fill="{c}" fill-opacity=".08"><animate attributeName="fill-opacity" values=".06;.22;.06" dur="{n*0.9:.1f}s" begin="{i*0.9:.1f}s" repeatCount="indefinite"/></circle>'
+            f'<circle r="34" fill="#0d1117" stroke="{c}" stroke-width="2.5"/>'
+            f'<text y="9" text-anchor="middle" fill="{c}" font-size="26" font-weight="800">{i+1}</text></g>'
+            f'<text x="{x:.1f}" y="{ny+66}" text-anchor="middle" fill="#f0f6fc" font-size="15.5" font-weight="700">{html.escape(title)}</text>'
+            f'<text x="{x:.1f}" y="{ny+86}" text-anchor="middle" fill="#8b949e" font-size="12.5">{html.escape(l1)}</text>'
+            f'<text x="{x:.1f}" y="{ny+102}" text-anchor="middle" fill="#8b949e" font-size="12.5">{html.escape(l2)}</text>')
+    pw, pg = 296, 14
+    px0 = (W - (len(pledges) * pw + (len(pledges) - 1) * pg)) / 2
+    for i, (title, sub) in enumerate(pledges):
+        x, c = px0 + i * (pw + pg), cols[(i * 2) % 6]
+        out.append(
+            f'<g transform="translate({x:.1f},238)"><rect width="{pw}" height="70" rx="16" fill="#161b22" stroke="{c}" stroke-opacity=".6"/>'
+            f'<rect x="0" y="0" width="5" height="70" rx="2.5" fill="{c}"/>'
+            f'<text x="22" y="29" fill="#f0f6fc" font-size="14.5" font-weight="700">{html.escape(title)}</text>'
+            f'<text x="22" y="50" fill="#8b949e" font-size="12.5">{html.escape(sub)}</text></g>')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="20" fill="#0d1117" stroke="#30363d"/>
+<text x="{W/2}" y="38" text-anchor="middle" fill="#f0f6fc" font-size="19" font-weight="700">Từ ý tưởng đến sản phẩm chạy thật, cùng AI</text>
+{''.join(out)}
+</svg>'''
+
+
+# ---------------------------------------------------------------- streak
+def build_streak_svg(total, current, longest, cur_range, long_range, active_days):
+    W, H = 900, 200
+    cols = [("Tổng đóng góp", total, "năm qua", "#36bcf7", 1.0),
+            ("Chuỗi hiện tại", current, cur_range or "chưa có chuỗi đang chạy", "#ffa657", (current / longest) if longest else 0),
+            ("Chuỗi dài nhất", longest, long_range or "—", "#7ee787", 1.0)]
+    cw = W / 3
+    out = []
+    for i, (label, val, sub, color, frac) in enumerate(cols):
+        cx = cw * i + cw / 2
+        circ = 2 * 3.14159 * 46
+        out.append(
+            f'<g opacity="0"><set attributeName="opacity" to="1" begin="{i*0.2:.1f}s" fill="freeze"/>'
+            f'<circle cx="{cx:.1f}" cy="84" r="46" fill="none" stroke="#21262d" stroke-width="7"/>'
+            f'<circle cx="{cx:.1f}" cy="84" r="46" fill="none" stroke="{color}" stroke-width="7" stroke-linecap="round" '
+            f'stroke-dasharray="0 {circ:.1f}" transform="rotate(-90 {cx:.1f} 84)">'
+            f'<animate attributeName="stroke-dasharray" from="0 {circ:.1f}" to="{circ*max(frac,0.02):.1f} {circ:.1f}" dur="1.2s" begin="{0.2+i*0.2:.1f}s" fill="freeze"/></circle>'
+            f'<text x="{cx:.1f}" y="94" text-anchor="middle" fill="#f0f6fc" font-size="30" font-weight="800">{val}</text>'
+            f'<text x="{cx:.1f}" y="156" text-anchor="middle" fill="{color}" font-size="14" font-weight="700">{html.escape(label)}</text>'
+            f'<text x="{cx:.1f}" y="176" text-anchor="middle" fill="#8b949e" font-size="12">{html.escape(sub)}</text></g>')
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="18" fill="#0d1117" stroke="#30363d"/>
+{''.join(out)}
+<line x1="{cw:.1f}" y1="34" x2="{cw:.1f}" y2="{H-34}" stroke="#21262d"/><line x1="{cw*2:.1f}" y1="34" x2="{cw*2:.1f}" y2="{H-34}" stroke="#21262d"/>
+<text x="{W-24}" y="24" text-anchor="end" fill="#6e7681" font-size="11.5">{active_days} ngày có đóng góp</text>
+</svg>'''

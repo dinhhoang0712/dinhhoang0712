@@ -1,0 +1,70 @@
+{
+ "parts": [
+  {
+   "roman": "I",
+   "name": "Nền Tảng Kỹ Thuật",
+   "chapters": 7
+  },
+  {
+   "roman": "II",
+   "name": "Quy Trình Thiết Kế Hệ Thống",
+   "chapters": 7
+  },
+  {
+   "roman": "III",
+   "name": "Hệ Phân Tán Nâng Cao",
+   "chapters": 6
+  },
+  {
+   "roman": "IV",
+   "name": "Thiết Kế Phần Mềm & Code",
+   "chapters": 4
+  },
+  {
+   "roman": "V",
+   "name": "Giao Tiếp & Tích Hợp",
+   "chapters": 3
+  },
+  {
+   "roman": "VI",
+   "name": "Bảo Mật",
+   "chapters": 5
+  },
+  {
+   "roman": "VII",
+   "name": "SaaS & Multi-tenancy",
+   "chapters": 3
+  },
+  {
+   "roman": "VIII",
+   "name": "DevOps & Vận Hành",
+   "chapters": 6
+  },
+  {
+   "roman": "IX",
+   "name": "Cloud Computing",
+   "chapters": 5
+  },
+  {
+   "roman": "X",
+   "name": "Data Engineering",
+   "chapters": 4
+  },
+  {
+   "roman": "XI",
+   "name": "AI / ML Integration",
+   "chapters": 3
+  },
+  {
+   "roman": "XII",
+   "name": "Ngôn Ngữ & Runtime Trong Production",
+   "chapters": 4
+  },
+  {
+   "roman": "XIII",
+   "name": "Hiệu Năng & Vận Hành Production",
+   "chapters": 3
+  }
+ ],
+ "chapters": 60
+}

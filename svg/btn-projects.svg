@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="46" viewBox="0 0 170 46" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#36bcf7"/><stop offset="1" stop-color="#bc8cff"/></linearGradient>
+<clipPath id="c"><rect x="1" y="1" width="168" height="44" rx="23"/></clipPath></defs>
+<rect x="1" y="1" width="168" height="44" rx="23" fill="url(#bg)" />
+<g clip-path="url(#c)"><rect x="-60" y="0" width="36" height="46" fill="#fff" fill-opacity=".22" transform="skewX(-20)"><animate attributeName="x" values="-60;210" dur="3.4s" repeatCount="indefinite"/></rect></g>
+<text x="77.0" y="29" text-anchor="middle" fill="#0d1117" font-size="15" font-weight="800">Xem dự án</text>
+<path d="M124 23 h12 m-5 -5 l5 5 l-5 5" fill="none" stroke="#0d1117" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

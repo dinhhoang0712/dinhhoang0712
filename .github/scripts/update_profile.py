@@ -17,6 +17,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import widgets  # noqa: E402
+import extras  # noqa: E402
+import digest  # noqa: E402
 
 USER = os.environ.get("GH_USER", "dinhhoang0712")
 TOKEN = os.environ.get("GITHUB_TOKEN")
@@ -44,6 +46,16 @@ FEATURED = {
                         ["LLM", "Redis", "BullMQ"], "#7ee787"),
     "mongodb_sharding": ("MongoDB Sharded Cluster với Replica Set cho từng shard, theo kiến trúc production.",
                          ["MongoDB", "Sharding", "Replica Set"], "#79c0ff"),
+}
+
+# Mô tả tiếng Anh cho phần English
+FEATURED_EN = {
+    "edu-nest": "Multi-tenant SaaS for training and exam-prep centers: classes, online courses, exams, gradebooks, tuition and notifications.",
+    "gate-keep": "Event ticketing and check-in platform with digitally signed QR tickets that can be scanned offline.",
+    "commerce-forge": "E-commerce system built as microservices with Spring Boot and Spring Cloud.",
+    "techradar-vn": "Tech-trend and IT job-market analytics for Vietnam, powered by RAG over a knowledge graph.",
+    "voice-assistant": "Real-time voice assistant: speech-to-text, text-to-speech, reminders, personalization and LLM integration.",
+    "mongodb_sharding": "Production-style MongoDB sharded cluster with a replica set per shard.",
 }
 
 
@@ -104,6 +116,12 @@ def build_project_card(repo, desc, tags, accent):
     W, H = 480, 212
     lang = repo.get("language") or "—"
     lc = COLORS.get(lang, accent)
+    live = ""
+    if (repo.get("homepage") or "").strip():
+        lx = 54 + len(repo["name"]) * 10.6 + 14
+        live = (f'<g transform="translate({lx:.1f},28)"><rect width="58" height="22" rx="11" fill="#238636" fill-opacity=".2" stroke="#3fb950"/>'
+                f'<circle cx="14" cy="11" r="4" fill="#3fb950"><animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/></circle>'
+                f'<text x="24" y="15.5" fill="#3fb950" font-size="11" font-weight="800">LIVE</text></g>')
     lines = textwrap.wrap(desc, 60)[:3]
     text = "".join(f'<text x="28" y="{86+i*21}" fill="#9da7b3" font-size="13.5">{html.escape(l)}</text>' for i, l in enumerate(lines))
     chips, x = [], 28
@@ -124,7 +142,7 @@ def build_project_card(repo, desc, tags, accent):
 <rect x="-160" y="0" width="160" height="{H}" fill="url(#sh)"><animate attributeName="x" values="-160;{W}" dur="5s" repeatCount="indefinite"/></rect>
 </g>
 <g transform="translate(28,30)" fill="{accent}"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.5 2.5 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.5 2.5 0 0 1 4.5 9h8Z" transform="scale(1.15)"/></g>
-<text x="54" y="44" fill="#f0f6fc" font-size="19" font-weight="700">{html.escape(repo["name"])}</text>
+<text x="54" y="44" fill="#f0f6fc" font-size="19" font-weight="700">{html.escape(repo["name"])}</text>{live}
 {text}
 {"".join(chips)}
 <line x1="28" y1="178" x2="{W-28}" y2="178" stroke="#21262d"/>
@@ -252,8 +270,8 @@ def fetch_calendar_html():
         return r.read().decode("utf-8")
 
 
-def parse_calendar(page):
-    """Trả về (cells, total) với cells = [(col, row, level, count)], col = tuần, row = thứ (0 = Chủ nhật)."""
+def _raw_days(page):
+    """[(ngày, level, số đóng góp)] theo đúng lịch contribution công khai."""
     counts = {}
     for cid, txt in re.findall(r'<tool-tip[^>]*for="([^"]+)"[^>]*>\s*([^<]*?)\s*</tool-tip>', page):
         m = re.match(r"(\d+) contribution", txt)
@@ -263,10 +281,40 @@ def parse_calendar(page):
         days.append((datetime.strptime(date, "%Y-%m-%d").date(), int(level), counts.get(cid, 0)))
     if not days:
         raise ValueError("không đọc được lịch contribution")
-    start = min(d for d, _, _ in days)
-    start -= timedelta(days=(start.weekday() + 1) % 7)  # lùi về Chủ nhật
+    return sorted(days)
+
+
+def parse_calendar(page):
+    """Trả về (cells, total) với cells = [(col, row, level, count)], col = tuần, row = thứ (0 = Chủ nhật)."""
+    days = _raw_days(page)
+    start = days[0][0] - timedelta(days=(days[0][0].weekday() + 1) % 7)  # lùi về Chủ nhật
     cells = [((d - start).days // 7, (d.weekday() + 1) % 7, lv, c) for d, lv, c in days]
     return sorted(cells), sum(c for _, _, _, c in cells)
+
+
+def streaks(page):
+    """(chuỗi hiện tại, khoảng, chuỗi dài nhất, khoảng, số ngày có đóng góp)."""
+    days = _raw_days(page)
+    fmt = lambda a, b: f"{a:%d/%m} – {b:%d/%m}" if a != b else f"{a:%d/%m}"
+    runs, cur = [], []
+    for d, _, c in days:
+        if c > 0 and (not cur or (d - cur[-1]).days == 1):
+            cur.append(d)
+        elif c > 0:
+            runs.append(cur)
+            cur = [d]
+        else:
+            if cur:
+                runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    longest = max(runs, key=len, default=[])
+    last_day = days[-1][0]
+    current = runs[-1] if runs and (last_day - runs[-1][-1]).days <= 1 else []
+    return (len(current), fmt(current[0], current[-1]) if current else "",
+            len(longest), fmt(longest[0], longest[-1]) if longest else "",
+            sum(1 for _, _, c in days if c > 0))
 
 
 def build_snake_svg(cells, total):
@@ -415,16 +463,6 @@ NODE_MARKERS = ("@nestjs/core", '"express"', "socket.io", "bullmq")
 FILE_RULES = {"dockerfile": "Docker", "docker-compose.yml": "Docker", "docker-compose.yaml": "Docker", "jenkinsfile": "Jenkins",
               "go.mod": "Go", "composer.json": "Laravel", "nginx.conf": "Nginx"}
 
-SKILLICONS = {"Java": "java", "Spring Boot": "spring", "Spring Cloud": "spring", "React": "react", "Next.js": "nextjs",
-              "TypeScript": "ts", "JavaScript": "js", "NestJS": "nestjs", "Node.js": "nodejs", "TailwindCSS": "tailwind",
-              "MongoDB": "mongodb", "PostgreSQL": "postgres", "MySQL": "mysql", "Redis": "redis", "Docker": "docker",
-              "Nginx": "nginx", "Jenkins": "jenkins", "Kotlin": "kotlin", "Go": "go", "PHP": "php", "Python": "py",
-              "HTML": "html", "CSS": "css", "SASS": "sass", "SCSS": "sass", "Kafka": "kafka", "Neo4j": "neo4j", "Express": "express",
-              "Vite": "vite", "Prisma": "prisma", "GitHub Actions": "githubactions", "RabbitMQ": "rabbitmq", "Laravel": "laravel",
-              "C++": "cpp", "Shell": "bash", "Django": "django", "Flask": "flask", "FastAPI": "fastapi", "TensorFlow": "tensorflow",
-              "PyTorch": "pytorch", "Elasticsearch": "elasticsearch", "Java Script": "js"}
-
-
 def raw_text(repo, path):
     url = f"https://raw.githubusercontent.com/{USER}/{repo['name']}/{repo['default_branch']}/{urllib.parse.quote(path)}"
     try:
@@ -450,6 +488,16 @@ def detect_stack(repo):
             found.add(FILE_RULES[base])
         if path.startswith(".github/workflows/"):
             found.add("GitHub Actions")
+        if base == "claude.md" or path.startswith(".claude/"):
+            found.add("AI:Claude Code")
+        elif path.startswith(".cursor/") or base == ".cursorrules":
+            found.add("AI:Cursor")
+        elif base == "copilot-instructions.md":
+            found.add("AI:GitHub Copilot")
+        elif base == "agents.md":
+            found.add("AI:AI agents")
+        elif base == "gemini.md":
+            found.add("AI:Gemini")
         if base in MANIFEST_RULES and path.count("/") <= 2 and "node_modules" not in path:
             manifests.append((path, base))
     for path, base in manifests[:6]:
@@ -460,6 +508,47 @@ def detect_stack(repo):
         if base == "package.json" and any(m in txt for m in NODE_MARKERS):
             found.add("Node.js")
     return found
+
+
+CATEGORIES = [
+    ("Frontend", "#f778ba", {"React", "Next.js", "Vite", "TailwindCSS", "SASS", "TypeScript", "JavaScript", "HTML", "CSS", "SCSS"}),
+    ("Backend", "#bc8cff", {"Java", "Go", "Kotlin", "PHP", "C++", "Spring Boot", "Spring Cloud", "NestJS", "Node.js", "Express", "Laravel",
+                            "JWT", "OAuth2", "WebSocket", "Socket.io", "Kafka", "RabbitMQ", "BullMQ", "Prisma", "TypeORM"}),
+    ("Database", "#ffa657", {"PostgreSQL", "MySQL", "MongoDB", "Redis", "Flyway", "Elasticsearch", "MinIO"}),
+    ("DevOps", "#7ee787", {"Docker", "GitHub Actions", "Jenkins", "Nginx", "Shell", "Kubernetes"}),
+    ("AI & Data", "#36bcf7", {"RAG", "Qdrant", "Neo4j", "Python", "Jupyter Notebook", "PyTorch", "TensorFlow", "scikit-learn", "FastAPI", "Flask", "Django"}),
+]
+
+
+def skill_details(repos, techs_by_repo):
+    used = {}
+    for r in repos:
+        names = {t for t in techs_by_repo.get(r["name"], set()) if not t.startswith("AI:")}
+        if r.get("language"):
+            names.add(r["language"])
+        for n in names:
+            used[n] = used.get(n, 0) + 1
+    rows = []
+    for label, color, members in CATEGORIES:
+        hits = sorted(((n, c) for n, c in used.items() if n in members), key=lambda x: -x[1])
+        raw = sum(math.log1p(c) for _, c in hits)
+        rows.append((label, raw, color, [n for n, _ in hits]))
+    top = max((r[1] for r in rows), default=0) or 1
+    return [(l, round(max(0.12, raw / top), 2), c, t) for l, raw, c, t in rows]
+
+
+def ai_badges(repos, techs_by_repo):
+    tools = Counter(t[3:] for ts in techs_by_repo.values() for t in ts if t.startswith("AI:"))
+    badges = ["[![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code)"]
+    extra = {"Cursor": "Cursor-000000", "GitHub Copilot": "GitHub%20Copilot-1f6feb", "Gemini": "Gemini-8E75B2", "AI agents": "AGENTS.md-444444"}
+    for t in tools:
+        if t in extra:
+            badges.append(f"![{t}](https://img.shields.io/badge/{extra[t]}?style=for-the-badge)")
+    note = ""
+    n = sum(1 for ts in techs_by_repo.values() if any(x.startswith("AI:") for x in ts))
+    if n:
+        note = f"\n\n<sub>🔎 Tự phát hiện: **{n}/{len(repos)}** repo có dấu vết làm việc cùng AI (như `CLAUDE.md`, `.claude/`).</sub>"
+    return " ".join(badges) + note
 
 
 def replace_block(text, name, content):
@@ -483,16 +572,28 @@ def pick_featured(repos, techs_by_repo, limit=6):
             desc, tags, accent = FEATURED[n]
         else:
             desc = short_desc(r, 110)
-            tags = sorted(techs_by_repo.get(n, []))[:3] or [r.get("language") or "Code"]
+            tags = sorted(t for t in techs_by_repo.get(n, []) if not t.startswith("AI:"))[:3] or [r.get("language") or "Code"]
             accent = PALETTE[i % len(PALETTE)]
         out.append((r, desc, tags, accent))
     return out
 
 
+TAG_EN = {"QR ký số": "Signed QR"}
+
+
+def build_en_projects(picked):
+    out = []
+    for r, desc, tags, accent in picked:
+        text = FEATURED_EN.get(r["name"]) or (r.get("description") or "").strip() or desc
+        en_tags = [TAG_EN.get(t, t) for t in tags]
+        out.append(f"- [**{r['name']}**]({r['html_url']}) — {text} <br/>`{'` `'.join(en_tags)}`")
+    return "\n".join(out)
+
+
 def build_more_table(rest, techs_by_repo):
     rows = ["| Dự án | Mô tả | Công nghệ |", "|:---|:---|:---|"]
     for r in sorted(rest, key=lambda x: x["pushed_at"], reverse=True):
-        tech = " · ".join(sorted(techs_by_repo.get(r["name"], []))[:4]) or (r.get("language") or "—")
+        tech = " · ".join(sorted(t for t in techs_by_repo.get(r["name"], []) if not t.startswith("AI:"))[:4]) or (r.get("language") or "—")
         rows.append(f"| [{r['name']}]({r['html_url']}) | {short_desc(r, 80).replace('|', '/')} | {tech} |")
     return "\n".join(rows)
 
@@ -506,7 +607,7 @@ def main():
 
     # --- công nghệ phát hiện từ code
     techs_by_repo = {r["name"]: detect_stack(r) for r in repos}
-    freq = Counter(t for ts in techs_by_repo.values() for t in ts)
+    freq = Counter(t for ts in techs_by_repo.values() for t in ts if not t.startswith("AI:"))
     techs = [t for t, _ in freq.most_common() if t not in langs]
 
     # --- hoạt động
@@ -525,11 +626,24 @@ def main():
         print("badges skipped:", e)
     ctotal = 0
     try:
-        cells, ctotal = parse_calendar(fetch_calendar_html())
+        page = fetch_calendar_html()
+        cells, ctotal = parse_calendar(page)
+        cur, cur_r, lon, lon_r, active = streaks(page)
+        (svg / "streak.svg").write_text(widgets.build_streak_svg(ctotal, cur, lon, cur_r, lon_r, active), encoding="utf-8")
         (svg / "snake.svg").write_text(build_snake_svg(cells, ctotal), encoding="utf-8")
         (svg / "contrib3d.svg").write_text(build_3d_svg(cells, ctotal), encoding="utf-8")
     except Exception as e:
         print("calendar skipped:", e)
+
+    # --- sách Bách Khoa Backend (đọc từ vuhoang.click, lỗi thì dùng bản lưu lần trước)
+    book_file = ROOT / ".github" / "book.json"
+    book = extras.fetch_book()
+    if book:
+        book_file.write_text(json.dumps(book, ensure_ascii=False, indent=1), encoding="utf-8")
+    elif book_file.exists():
+        book = json.loads(book_file.read_text(encoding="utf-8"))
+    if book:
+        (svg / "book.svg").write_text(extras.build_book_svg(book), encoding="utf-8")
 
     # --- repo mới nhất + commit mới nhất
     latest = sorted(repos, key=lambda x: x["pushed_at"], reverse=True)[0]
@@ -549,7 +663,7 @@ def main():
     for name in langs[:2] + core + langs[2:]:
         if name not in stack_line and len(" • ".join(stack_line + [name])) <= 66:
             stack_line.append(name)
-    lines = [("$ ", "whoami", None), ("", f"{HANDLE} · software engineering student · vietnam", "out"),
+    lines = [("$ ", "whoami", None), ("", f"{HANDLE} · full-stack developer · ai-assisted · vietnam", "out"),
              ("$ ", "cat stack.txt", None), ("", " • ".join(stack_line), "out2"),
              ("$ ", f"git log -1 {latest['name']}", None), ("", f'"{msg}" · {rel_time(when)}', "out3"),
              ("$ ", "./status.sh", None), ("", f"● {len(repos)} repo  ● {followers} followers  ● {ctotal} đóng góp/năm", "ok")]
@@ -557,12 +671,6 @@ def main():
 
     # --- thanh công nghệ + icon
     (svg / "skills-marquee.svg").write_text(widgets.build_marquee_svg(langs[:10] or ["GitHub"], techs[:14] or langs), encoding="utf-8")
-    ids = []
-    for name in langs[:8] + techs:
-        i = SKILLICONS.get(name)
-        if i and i not in ids:
-            ids.append(i)
-    icons = (f'<img src="https://skillicons.dev/icons?i={",".join(ids[:20])}&perline=10" alt="skill icons"/>')
 
     # --- dự án nổi bật (ghim + lấp đầy bằng repo mới nhất)
     picked = pick_featured(repos, techs_by_repo)
@@ -579,11 +687,35 @@ def main():
 
     # --- hero động
     stars = sum(r["stargazers_count"] for r in repos)
-    roles = ["Software Engineering Student", "Backend Engineering · System Architecture",
-             "Đang viết bộ sách Bách Khoa Backend", f"Mới nhất: {latest['name']} · {rel_time(when)}"]
+    roles = ["Full-stack Developer · AI-assisted", "Từ ý tưởng đến sản phẩm chạy thật, end-to-end",
+             "Backend vững · Frontend nhanh · AI trong tay", "Đang viết bộ sách Bách Khoa Backend",
+             f"Mới nhất: {latest['name']} · {rel_time(when)}"]
     hero_stats = [(len(repos), "repo", "#36bcf7"), (followers, "followers", "#bc8cff"),
                   (stars, "sao", "#e3b341"), (ctotal, "đóng góp / năm", "#7ee787")]
     (svg / "hero.svg").write_text(widgets.build_hero_svg(HERO_NAME, HANDLE, roles, hero_stats), encoding="utf-8")
+
+    # --- khung 30 giây + nút bấm
+    (svg / "pitch.svg").write_text(extras.build_pitch_svg(len(repos), ctotal, book["chapters"] if book else 0), encoding="utf-8")
+    for name, label, kind, color, w in (("btn-projects", "Xem dự án", "primary", "#36bcf7", 170), ("btn-book", "Đọc sách", "ghost", "#bc8cff", 150),
+                                        ("btn-contact", "Liên hệ", "ghost", "#f778ba", 150), ("btn-cv", "Tải CV", "ghost", "#7ee787", 140)):
+        (svg / f"{name}.svg").write_text(extras.build_button_svg(label, kind, color, w), encoding="utf-8")
+
+    # email lấy từ liên kết mailto: đã công khai trong README, không ghi cứng trong script
+    m = re.search(r"mailto:([^)\s\"'>]+)", (ROOT / "README.md").read_text(encoding="utf-8"))
+    if m:
+        (svg / "contact.svg").write_text(widgets.build_contact_svg(m.group(1)), encoding="utf-8")
+
+    # --- radar kỹ năng + quy trình làm việc + công cụ AI + demo
+    (svg / "skillmap.svg").write_text(widgets.build_radar_svg(skill_details(repos, techs_by_repo)), encoding="utf-8")
+    (svg / "workflow.svg").write_text(widgets.build_workflow_svg(
+        [("Ý tưởng", "Xác định bài toán và người dùng"), ("Đặc tả", "Yêu cầu, luồng dữ liệu, ràng buộc"),
+         ("Code cùng AI", "AI viết nhanh, mình điều hướng"), ("Review & Test", "Đọc từng thay đổi, kiểm thử luồng chính"),
+         ("Deploy", "CI/CD và container hóa"), ("Vận hành", "Theo dõi, sửa lỗi, cải tiến")],
+        [("Mình quyết định kiến trúc", "AI đề xuất, người chịu trách nhiệm"),
+         ("Bảo mật & phân quyền", "Tự rà soát, không giao hoàn toàn cho AI"),
+         ("Không merge thứ chưa hiểu", "Đọc và hiểu trước khi đưa vào code")]), encoding="utf-8")
+    demos = [f"[**{r['name']}**]({r['homepage'].strip()})" for r, *_ in picked if (r.get("homepage") or "").strip()]
+    demos_md = ("🔗 **Live demo:** " + " · ".join(demos)) if demos else ""
 
     # --- quote + footer
     now_vn = datetime.now(timezone(timedelta(hours=7)))
@@ -596,8 +728,11 @@ def main():
     (svg / "recent").mkdir(parents=True, exist_ok=True)
     text = replace_block(text, "RECENT", build_recent_block(repos, svg / "recent"))
     text = replace_block(text, "PROJECTS", cards)
+    text = replace_block(text, "AITOOLS", ai_badges(repos, techs_by_repo))
+    text = replace_block(text, "DEMOS", demos_md)
+    text = replace_block(text, "ENPROJ", build_en_projects(picked))
+    text = replace_block(text, "WEEKLY", digest.build(api, USER, repos, ROOT))
     text = replace_block(text, "MORE", build_more_table(rest, techs_by_repo))
-    text = replace_block(text, "ICONS", icons)
     readme.write_text(text, encoding="utf-8")
     print("updated", len(repos), "repos; techs:", ", ".join(techs[:12]))
 

@@ -20,10 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài SDK Anthropic (cho bản tin tuần)
+        run: pip install --quiet anthropic
+
       - name: Cập nhật toàn bộ SVG và README (ngôn ngữ, repo, hoạt động, 3D, snake)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
+          # Tùy chọn: không có secret này thì bản tin tuần tự bỏ qua
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python .github/scripts/update_profile.py
 
       - name: Commit thay đổi
