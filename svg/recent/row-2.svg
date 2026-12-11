@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="76" viewBox="0 0 860 76" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#36bcf7" stop-opacity=".14"/><stop offset=".55" stop-color="#0d1117" stop-opacity="0"/></linearGradient>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="c"><rect x="1" y="1" width="858" height="74" rx="14"/></clipPath></defs>
+<rect x="1" y="1" width="858" height="74" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="1" y="1" width="858" height="74" rx="14" fill="url(#r)"/>
+<g clip-path="url(#c)"><rect x="1" y="1" width="5" height="74" fill="#36bcf7"/><rect x="-200" y="0" width="200" height="76" fill="url(#sh)"><animate attributeName="x" values="-200;860" dur="6s" begin="1.6s" repeatCount="indefinite"/></rect></g>
+<circle cx="34" cy="38.0" r="6" fill="#36bcf7"/>
+<text x="58" y="31" fill="#f0f6fc" font-size="18" font-weight="700">edu-nest</text>
+<text x="58" y="55" fill="#8b949e" font-size="13.5">SaaS cho trung tâm đào tạo &amp; luyện thi: nhiều trung tâm trên một hệ thống, lớp học, thi…</text>
+<g transform="translate(773.2,14)"><rect width="58.8" height="24" rx="12" fill="#b07219" fill-opacity=".14" stroke="#b07219" stroke-opacity=".6"/>
+<circle cx="14" cy="12" r="4" fill="#b07219"/><text x="24" y="16.5" fill="#e6edf3" font-size="12" font-weight="600">Java</text></g>
+<text x="832" y="62" text-anchor="end" fill="#8b949e" font-size="12.5">★ 1  ·  1 tháng trước</text>
+</svg>

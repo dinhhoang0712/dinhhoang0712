@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="76" viewBox="0 0 860 76" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#ffa657" stop-opacity=".14"/><stop offset=".55" stop-color="#0d1117" stop-opacity="0"/></linearGradient>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="c"><rect x="1" y="1" width="858" height="74" rx="14"/></clipPath></defs>
+<rect x="1" y="1" width="858" height="74" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="1" y="1" width="858" height="74" rx="14" fill="url(#r)"/>
+<g clip-path="url(#c)"><rect x="1" y="1" width="5" height="74" fill="#ffa657"/><rect x="-200" y="0" width="200" height="76" fill="url(#sh)"><animate attributeName="x" values="-200;860" dur="6s" begin="3.2s" repeatCount="indefinite"/></rect></g>
+<circle cx="34" cy="38.0" r="6" fill="#ffa657"/>
+<text x="58" y="31" fill="#f0f6fc" font-size="18" font-weight="700">laptopshop-nestjs</text>
+<text x="58" y="55" fill="#8b949e" font-size="13.5">Web bán laptop sử dụng Nestjs</text>
+<g transform="translate(730.0,14)"><rect width="102.0" height="24" rx="12" fill="#3178c6" fill-opacity=".14" stroke="#3178c6" stroke-opacity=".6"/>
+<circle cx="14" cy="12" r="4" fill="#3178c6"/><text x="24" y="16.5" fill="#e6edf3" font-size="12" font-weight="600">TypeScript</text></g>
+<text x="832" y="62" text-anchor="end" fill="#8b949e" font-size="12.5">★ 1  ·  6 tháng trước</text>
+</svg>
