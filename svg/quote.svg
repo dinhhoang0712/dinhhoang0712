@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="206" viewBox="0 0 860 206" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="242" viewBox="0 0 860 242" font-family="Segoe UI,Helvetica,Arial,sans-serif">
 <defs>
 <linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36bcf7"/><stop offset=".5" stop-color="#bc8cff"/><stop offset="1" stop-color="#f778ba"/></linearGradient>
 <linearGradient id="qb" x1="0" x2="1"><stop offset="0" stop-color="#161b22"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
 </defs>
-<rect x="1" y="1" width="858" height="204" rx="18" fill="url(#qb)" stroke="#30363d"/>
-<rect x="1" y="1" width="858" height="204" rx="18" fill="none" stroke="url(#qg)" stroke-width="2" pathLength="100" stroke-dasharray="16 84"><animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s" repeatCount="indefinite"/></rect>
+<rect x="1" y="1" width="858" height="240" rx="18" fill="url(#qb)" stroke="#30363d"/>
+<rect x="1" y="1" width="858" height="240" rx="18" fill="none" stroke="url(#qg)" stroke-width="2" pathLength="100" stroke-dasharray="16 84"><animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s" repeatCount="indefinite"/></rect>
 <text x="30" y="118" fill="url(#qg)" font-size="130" font-family="Georgia,serif" font-weight="700" opacity=".9">“</text>
-<text x="92" y="84" fill="#e6edf3" font-size="25" font-style="italic" opacity="0">The best way to predict the future is to invent it.<set attributeName="opacity" to="1" begin="0.20s" fill="freeze"/></text><text x="816" y="126" text-anchor="end" fill="#79c0ff" font-size="17" font-weight="700" opacity="0">— Alan Kay<set attributeName="opacity" to="1" begin="0.55s" fill="freeze"/></text><text x="92" y="160" fill="#8b949e" font-size="14.5" opacity="0">Cách tốt nhất để dự đoán tương lai là tự tạo ra nó.<set attributeName="opacity" to="1" begin="0.95s" fill="freeze"/></text>
-<text x="816" y="186" text-anchor="end" fill="#6e7681" font-size="12">↻ tự đổi sau mỗi 6 giờ</text>
-<text x="92" y="186" fill="#6e7681" font-size="12">bản dịch tiếng Việt</text>
+<text x="92" y="84" fill="#e6edf3" font-size="25" font-style="italic" opacity="0">The most dangerous phrase in the language is: we&#x27;ve always<set attributeName="opacity" to="1" begin="0.20s" fill="freeze"/></text><text x="92" y="120" fill="#e6edf3" font-size="25" font-style="italic" opacity="0">done it this way.<set attributeName="opacity" to="1" begin="0.55s" fill="freeze"/></text><text x="816" y="162" text-anchor="end" fill="#79c0ff" font-size="17" font-weight="700" opacity="0">— Grace Hopper<set attributeName="opacity" to="1" begin="0.90s" fill="freeze"/></text><text x="92" y="196" fill="#8b949e" font-size="14.5" opacity="0">Câu nguy hiểm nhất là: &quot;chúng ta vẫn luôn làm như vậy&quot;.<set attributeName="opacity" to="1" begin="1.30s" fill="freeze"/></text>
+<text x="816" y="222" text-anchor="end" fill="#6e7681" font-size="12">↻ tự đổi sau mỗi 6 giờ</text>
+<text x="92" y="222" fill="#6e7681" font-size="12">bản dịch tiếng Việt</text>
 </svg>
