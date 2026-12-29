@@ -125,7 +125,9 @@
 <br/><br/>
 
 <!--AITOOLS_START-->
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.com/claude-code) ![AI agents](https://img.shields.io/badge/AGENTS.md-444444?style=for-the-badge)
+
+<sub>🔎 Tự phát hiện: **1/13** repo có dấu vết làm việc cùng AI (như `CLAUDE.md`, `.claude/`).</sub>
 <!--AITOOLS_END-->
 
 </div>
@@ -245,8 +247,8 @@ I'm **Vũ Đình Hoàng (hoangvd)**, a full-stack developer and Software Enginee
 <sub>Danh sách tự cập nhật mỗi 6 giờ bằng GitHub Actions. Bấm vào từng dòng để mở repo.</sub>
 
 <!--RECENT_START-->
-<a href="https://github.com/dinhhoang0712/techradar-vn"><img src="svg/recent/row-0.svg" width="100%" alt="techradar-vn"/></a>
-<a href="https://github.com/dinhhoang0712/gate-keep"><img src="svg/recent/row-1.svg" width="100%" alt="gate-keep"/></a>
+<a href="https://github.com/dinhhoang0712/gate-keep"><img src="svg/recent/row-0.svg" width="100%" alt="gate-keep"/></a>
+<a href="https://github.com/dinhhoang0712/techradar-vn"><img src="svg/recent/row-1.svg" width="100%" alt="techradar-vn"/></a>
 <a href="https://github.com/dinhhoang0712/edu-nest"><img src="svg/recent/row-2.svg" width="100%" alt="edu-nest"/></a>
 <a href="https://github.com/dinhhoang0712/commerce-forge"><img src="svg/recent/row-3.svg" width="100%" alt="commerce-forge"/></a>
 <a href="https://github.com/dinhhoang0712/laptopshop-nestjs"><img src="svg/recent/row-4.svg" width="100%" alt="laptopshop-nestjs"/></a>
